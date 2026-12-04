@@ -59,6 +59,9 @@ export default function StudentsPage() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [creatingClass, setCreatingClass] = useState(false);
+  const [newClassName, setNewClassName] = useState("");
+  const [newSectionNames, setNewSectionNames] = useState("A");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
@@ -169,9 +172,47 @@ export default function StudentsPage() {
     }));
   };
 
+  const handleCreateClass = async () => {
+    setFormError(null);
+    const sections = newSectionNames.split(",").map((name) => name.trim()).filter(Boolean);
+    if (!newClassName.trim() || sections.length === 0) {
+      setFormError("Enter a class name and at least one section.");
+      return;
+    }
+
+    setCreatingClass(true);
+    try {
+      const res = await fetch("/api/classes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newClassName.trim(), sections }),
+      });
+      const result = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(result?.error || "Could not create class");
+
+      const updatedClasses = await fetch("/api/classes").then((response) => response.json());
+      setClasses(updatedClasses);
+      setFormData((prev) => ({
+        ...prev,
+        classId: result.id,
+        sectionId: result.sections[0]?.id ?? "",
+      }));
+      setNewClassName("");
+      setNewSectionNames("A");
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Could not create class");
+    } finally {
+      setCreatingClass(false);
+    }
+  };
+
   const handleCreateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    if (!formData.classId || !formData.sectionId) {
+      setFormError("Create a class and at least one section before registering a student.");
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -403,6 +444,28 @@ export default function StudentsPage() {
               />
             </div>
           </div>
+
+          {classes.length === 0 && (
+            <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
+              <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">Set up a class first</p>
+              <p className="text-xs text-amber-800 dark:text-amber-300">
+                This test database has no classes yet. Add a class and its sections to continue.
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-xs">Class Name</Label>
+                  <Input value={newClassName} onChange={(e) => setNewClassName(e.target.value)} placeholder="e.g. Grade 1" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">Sections (comma-separated)</Label>
+                  <Input value={newSectionNames} onChange={(e) => setNewSectionNames(e.target.value)} placeholder="A, B" />
+                </div>
+              </div>
+              <Button type="button" variant="outline" disabled={creatingClass} onClick={handleCreateClass}>
+                {creatingClass ? "Creating..." : "Create Class"}
+              </Button>
+            </div>
+          )}
 
           <div className="space-y-1">
             <Label className="text-xs">Full Student Name</Label>
