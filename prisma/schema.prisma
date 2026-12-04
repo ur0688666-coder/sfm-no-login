@@ -1,0 +1,379 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  ACCOUNTANT
+  STAFF
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  WITHDRAWN
+}
+
+enum FeeCategory {
+  MONTHLY
+  ADMISSION
+  EXAM
+  TRANSPORT
+  HOSTEL
+  CUSTOM
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PARTIAL
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum InvoiceItemKind {
+  FEE
+  FINE
+  DISCOUNT
+  SCHOLARSHIP
+}
+
+enum PaymentMethod {
+  CASH
+  BANK
+  CARD
+  ONLINE
+  CHEQUE
+}
+
+enum AuditAction {
+  LOGIN
+  LOGOUT
+  CREATE
+  UPDATE
+  DELETE
+  COLLECT
+  GENERATE
+  EXPORT
+  PRINT
+  WAIVE
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  name         String
+  role         Role       @default(STAFF)
+  status       UserStatus @default(ACTIVE)
+  lastLoginAt  DateTime?
+  lastLoginIp  String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  paymentsCollected Payment[]  @relation("CollectedBy")
+  auditLogs         AuditLog[]
+  sessions          Session[]
+
+  @@index([role, status])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenJti  String   @unique
+  expiresAt DateTime
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  userId    String?
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    AuditAction
+  entity    String
+  entityId  String?
+  summary   String
+  metadata  Json?
+  ip        String?
+  userAgent String?
+  createdAt DateTime    @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@index([userId])
+}
+
+model SchoolSetting {
+  id            String  @id @default("default")
+  name          String
+  motto         String?
+  address       String
+  phone         String
+  email         String
+  website       String?
+  logoUrl       String?
+  currency      String  @default("PKR")
+  currencySymbol String @default("Rs")
+  lateFineAmount Decimal @default(0)
+  lateFineAfterDays Int @default(10)
+  invoicePrefix String  @default("INV")
+  receiptPrefix String  @default("RCPT")
+}
+
+model StoredAsset {
+  id          String   @id
+  data        Bytes
+  contentType String
+  updatedAt   DateTime @updatedAt
+}
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  feeStructures FeeStructure[]
+  invoices      Invoice[]
+}
+
+model Class {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sections      Section[]
+  students      Student[]
+  feeStructures FeeStructure[]
+  invoices      Invoice[]
+}
+
+model Section {
+  id        String   @id @default(cuid())
+  name      String
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  students Student[]
+
+  @@unique([classId, name])
+}
+
+model Student {
+  id            String         @id @default(cuid())
+  studentId     String         @unique
+  rollNumber    String
+  name          String
+  fatherName    String
+  motherName    String
+  cnic          String
+  phone         String
+  address       String
+  classId       String
+  class         Class          @relation(fields: [classId], references: [id])
+  sectionId     String
+  section       Section        @relation(fields: [sectionId], references: [id])
+  photoUrl      String?
+  admissionDate DateTime
+  status        StudentStatus  @default(ACTIVE)
+  notes         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  invoices      Invoice[]
+  payments      Payment[]
+  scholarships  Scholarship[]
+  discounts     Discount[]
+  fines         Fine[]
+  customFees    StudentCustomFee[]
+
+  @@unique([classId, sectionId, rollNumber])
+  @@index([name])
+  @@index([cnic])
+  @@index([status])
+}
+
+model FeeType {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  category    FeeCategory
+  description String?
+  isRecurring Boolean     @default(false)
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  structures FeeStructure[]
+  items      InvoiceItem[]
+  customFees StudentCustomFee[]
+}
+
+model FeeStructure {
+  id             String       @id @default(cuid())
+  feeTypeId      String
+  feeType        FeeType      @relation(fields: [feeTypeId], references: [id])
+  classId        String
+  class          Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  amount         Decimal
+  dueDay         Int          @default(10)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([feeTypeId, classId, academicYearId])
+}
+
+model StudentCustomFee {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  feeTypeId  String
+  feeType    FeeType  @relation(fields: [feeTypeId], references: [id])
+  amount     Decimal
+  isActive   Boolean  @default(true)
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([studentId, feeTypeId])
+}
+
+model Scholarship {
+  id        String       @id @default(cuid())
+  studentId String
+  student   Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  name      String
+  type      DiscountType
+  value     Decimal
+  startDate DateTime
+  endDate   DateTime?
+  isActive  Boolean      @default(true)
+  notes     String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([studentId, isActive])
+}
+
+model Discount {
+  id          String       @id @default(cuid())
+  studentId   String
+  student     Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  invoiceId   String?
+  invoice     Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  reason      String
+  type        DiscountType
+  value       Decimal
+  appliedAt   DateTime     @default(now())
+  createdAt   DateTime     @default(now())
+}
+
+model Fine {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  invoiceId String?
+  invoice   Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  reason    String
+  amount    Decimal
+  isWaived  Boolean  @default(false)
+  waivedAt  DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  invoiceNumber  String        @unique
+  studentId      String
+  student        Student       @relation(fields: [studentId], references: [id])
+  classId        String
+  class          Class         @relation(fields: [classId], references: [id])
+  academicYearId String
+  academicYear   AcademicYear  @relation(fields: [academicYearId], references: [id])
+  periodMonth    Int
+  periodYear     Int
+  issueDate      DateTime      @default(now())
+  dueDate        DateTime
+  status         InvoiceStatus @default(ISSUED)
+  subtotal       Decimal
+  discountTotal  Decimal       @default(0)
+  scholarshipTotal Decimal     @default(0)
+  fineTotal      Decimal       @default(0)
+  total          Decimal
+  paidAmount     Decimal       @default(0)
+  notes          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  items     InvoiceItem[]
+  payments  Payment[]
+  discounts Discount[]
+  fines     Fine[]
+
+  @@unique([studentId, periodMonth, periodYear])
+  @@index([status, dueDate])
+  @@index([periodYear, periodMonth])
+}
+
+model InvoiceItem {
+  id          String          @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  feeTypeId   String?
+  feeType     FeeType?        @relation(fields: [feeTypeId], references: [id])
+  kind        InvoiceItemKind
+  description String
+  amount      Decimal
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  receiptNumber  String        @unique
+  studentId      String
+  student        Student       @relation(fields: [studentId], references: [id])
+  invoiceId      String?
+  invoice        Invoice?      @relation(fields: [invoiceId], references: [id])
+  amount         Decimal
+  method         PaymentMethod
+  paidAt         DateTime      @default(now())
+  collectedById  String
+  collectedBy    User          @relation("CollectedBy", fields: [collectedById], references: [id])
+  reference      String?
+  notes          String?
+  createdAt      DateTime      @default(now())
+
+  @@index([paidAt])
+  @@index([studentId])
+}
