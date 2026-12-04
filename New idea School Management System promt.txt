@@ -1,0 +1,264 @@
+What You'll Get
+
+Complete MERN Stack Source Code
+
+Admin Dashboard
+
+✔ School Registration with OTP Verification
+✔ Dashboard Analytics
+✔ Student Management
+✔ Teacher Management
+✔ Parent Management
+✔ Class Management
+✔ Subject Management
+✔ School Settings
+
+
+
+Student Dashboard
+
+✔ Attendance Tracking
+✔ Homework
+✔ Study Material
+✔ Online Fee Payment
+✔ Exam Schedule
+✔ AI Homework Helper
+✔ Quiz Generator
+✔ Report Card
+
+
+
+Parent Dashboard
+
+✔ Child Attendance
+✔ Fee Status
+✔ Homework
+✔ Exam Results
+✔ School Notices
+✔ Academic Progress
+
+
+
+AI Assistant
+
+✔ School Insights
+✔ AI Chat Assistant
+✔ Report Card Comment Generator
+✔ Fee Reminder Generator
+✔ Notice Generator
+✔ Event Planner
+✔ Homework Helper
+✔ Quiz Generator
+
+
+
+Attendance Management
+
+✔ Daily Attendance
+✔ Monthly Reports
+✔ Bulk Attendance
+✔ Attendance Analytics
+
+
+
+Fee Management
+
+✔ Fee Structure
+✔ Fee Collection
+✔ Pending Fees
+✔ Payment History
+✔ Fee Reports
+✔ Concession Management
+
+
+
+Homework and Assignment Module
+
+✔ Create Homework
+✔ Set Due Dates
+✔ Student Submission Tracking
+✔ Assignment Management
+
+
+
+Timetable Management
+
+✔ Weekly Timetable
+✔ Teacher Schedule
+✔ Class Schedule
+✔ Multiple Period Support
+
+
+
+Test and Examination Module
+
+✔ Create Tests
+✔ Create Exams
+✔ Publish Results
+✔ Generate Report Cards
+
+
+
+Real-Time Communication
+
+✔ Admin to Teacher Chat
+✔ Teacher to Student Chat
+✔ Parent Communication
+✔ Real-Time Messaging
+✔ Socket.io Integration
+
+
+
+Reports and Analytics
+
+✔ Attendance Reports
+✔ Financial Reports
+✔ Student Reports
+✔ Fee Reports
+✔ CSV Export
+✔ Dashboard Analytics
+
+
+
+Study Material Module
+
+✔ Upload PDFs
+✔ Notes
+✔ Worksheets
+✔ Previous Year Papers
+✔ Cloudinary File Upload
+
+
+
+Security
+
+✔ JWT Authentication
+✔ Password Hashing with bcrypt
+✔ Role-Based Access Control
+✔ Protected Routes
+✔ Protected APIs
+
+
+
+Email Notifications
+
+✔ OTP Verification
+✔ Teacher Login Credentials
+✔ Student Login Credentials
+✔ Parent Login Credentials
+✔ Automated Emails
+
+
+
+Modern and Responsive UI
+
+✔ React.js
+✔ Tailwind CSS
+✔ Lucide Icons
+✔ Responsive Design
+✔ Modern Dashboard Interface
+
+
+
+Clean Architecture
+
+✔ MVC Pattern
+✔ REST APIs
+✔ Modular Folder Structure
+✔ Reusable Components
+✔ Scalable Code Structure
+
+
+
+Deployment Ready
+
+✔ Vercel
+✔ Render
+✔ MongoDB Atlas
+✔ Cloudinary
+
+
+
+Tech Stack
+
+React.js
+Node.js
+Express.js
+MongoDB
+Tailwind CSS
+Socket.io
+JWT Authentication
+Cloudinary
+Nodemailer
+Razorpay
+Chart.js
+
+
+
+What You'll Receive
+
+✔ Complete Frontend Source Code
+✔ Complete Backend Source Code
+✔ Database Setup
+✔ Google Drive Download
+✔ Documentation
+✔ README Setup Guide
+✔ Environment Variables
+✔ Deployment Guide
+✔ Lifetime Updates
+
+
+
+Project Setup
+
+Backend
+
+cd backend
+npm install
+npm run dev
+
+
+Frontend
+
+cd frontend
+npm install
+npm run dev
+
+
+
+
+Support
+
+Need help setting up the project?
+
+Your purchase includes technical assistance to help you get started.
+
+✔ Installation Support
+✔ Setup Assistance
+✔ Technical Assistance
+✔ Lifetime Updates
+
+Call: +91 90271 30674
+
+WhatsApp: +91 96431 87413
+
+Email: support@webxlearner.com
+
+Email: webxlearner07@gmail.com
+
+
+
+Perfect For
+
+✔ Final Year College Projects
+✔ Major Projects
+✔ Resume Building
+✔ Portfolio Projects
+✔ Freelancing
+✔ Client Projects
+✔ SaaS Development
+✔ Placement Preparation
+✔ MERN Stack Learning
+✔ Learning Real-World Application Architecture
+
+Whether you want to learn from an existing MERN application, build a portfolio project, create a client project or use it as a foundation for your own product, this source code gives you a strong starting point.
